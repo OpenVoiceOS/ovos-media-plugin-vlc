@@ -32,7 +32,7 @@ Put this block in `~/.config/mycroft/mycroft.conf`:
 }
 ```
 
-The name `vlc` in `preferred_audio_services` works because the `audio_players` entry has the key `vlc` and no `aliases`. Without that entry, use the entry-point name `ovos-media-audio-plugin-vlc`.
+The name `vlc` in `preferred_audio_services` works because the `audio_players` entry has the key `vlc`. Without that entry, use the entry-point name `ovos-media-audio-plugin-vlc`.
 
 ## Documentation
 

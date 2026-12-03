@@ -40,7 +40,7 @@ This page lists every key that the plugin reads from its config entry, and shows
 3. Name the backend in `preferred_audio_services` or `preferred_video_services`. ovos-media accepts the key of a `*_players` entry, one of its `aliases`, or the entry-point name of the plugin. The match is case-sensitive.
 4. Restart ovos-media. It reads the `*_players` entries once at start-up.
 
-An entry with no `aliases` gets its key and its `module` value as aliases. An entry with `aliases` keeps only those names. Thus an entry with `"aliases": ["VLC"]` does not match `"vlc"`, and the example puts both spellings in the list.
+The entry key always matches. An entry with no `aliases` also matches its `module` value. An entry with `aliases` matches its key and those aliases, and not its `module` value. Thus the entry `vlc` with `"aliases": ["VLC"]` matches `"vlc"` and `"VLC"`, and does not match `"ovos-media-audio-plugin-vlc"`.
 
 The ovos-media [Configuration reference](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/configuration.md) describes the `media` block in full.
 
