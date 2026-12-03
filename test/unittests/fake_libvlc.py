@@ -14,15 +14,27 @@ References are to ``lib/media_player.c`` on the VLC 3.0.x branch:
   ``MediaStateChanged``.
 - ``libvlc_media_player_stop`` sends one ``MediaPlayerStopped`` if the
   state is not Stopped.
+- ``libvlc_media_player_play`` only makes and starts the input. The
+  state stays as ``set_media`` left it until the input thread sends
+  ``OPENING_S`` (``MediaPlayerOpening``) and then ``PLAYING_S``
+  (``MediaPlayerPlaying``). An input that fails to open sends ``ERROR_S``
+  and no ``PLAYING_S``. With ``hold_start`` set, ``play()`` keeps the open
+  step until ``open_inputs()``; else ``play()`` runs it before it returns.
 - ``input_event_changed``: ``PAUSE_S`` sets Paused and sends
   ``MediaPlayerPaused``; ``PLAYING_S`` sets Playing and sends
   ``MediaPlayerPlaying``, also when ``set_pause(0)`` resumes a paused input.
+  ``libvlc_media_player_set_pause`` does nothing with no input, and
+  ``input_ChangeState`` does nothing when the state does not change.
+
+The behaviour comes from a read of the libVLC 3.0 source, not from a run of
+real libVLC.
 """
 from types import SimpleNamespace
 
 State = SimpleNamespace(NothingSpecial=0, Opening=1, Buffering=2, Playing=3,
                         Paused=4, Stopped=5, Ended=6, Error=7)
 EventType = SimpleNamespace(
+    MediaPlayerOpening="MediaPlayerOpening",
     MediaPlayerPlaying="MediaPlayerPlaying",
     MediaPlayerPaused="MediaPlayerPaused",
     MediaPlayerEndReached="MediaPlayerEndReached",
@@ -67,6 +79,9 @@ class Player:
         self.state = State.NothingSpecial
         self.input = None  # the live input thread, or None
         self._inputs = 0
+        self.hold_start = False
+        self._held = []  # inputs whose open step has not run
+        self._fail_open = False
 
     def event_manager(self):
         return self.events
@@ -92,8 +107,31 @@ class Player:
     def play(self):
         self._inputs += 1
         self.input = self._inputs
-        self._set_state(State.Playing)
-        self.events.send(EventType.MediaPlayerPlaying, SimpleNamespace())
+        self._held.append((self.input, self._fail_open))
+        self._fail_open = False
+        if not self.hold_start:
+            self.open_inputs()
+
+    def fail_next_open(self):
+        """The input of the next ``play()`` fails to open."""
+        self._fail_open = True
+
+    def open_inputs(self):
+        """Run the open step of each held input, as its thread does."""
+        held, self._held = self._held, []
+        for token, fail in held:
+            self._input_event(token, State.Opening,
+                              EventType.MediaPlayerOpening)
+            if fail:
+                self._input_event(token, State.Error,
+                                  EventType.MediaPlayerEncounteredError)
+                self._input_event(token, State.Ended,
+                                  EventType.MediaPlayerStopped)
+                if self.input == token:
+                    self.input = None
+            else:
+                self._input_event(token, State.Playing,
+                                  EventType.MediaPlayerPlaying)
 
     def natural_end(self):
         token = self.input
@@ -135,6 +173,9 @@ class Player:
         pass
 
     def set_pause(self, pause):
+        target = State.Paused if pause else State.Playing
+        if self.input is None or self.state == target:
+            return
         if pause:
             self._input_event(self.input, State.Paused,
                               EventType.MediaPlayerPaused)

@@ -11,7 +11,7 @@ import ovos_media_plugin_vlc
 from ovos_media_plugin_vlc import VLCOCPAudioService, VLCOCPVideoService
 from ovoscope.media_backend import MediaBackendConformanceHarness
 
-from fake_libvlc import State, EventType, make_vlc
+from fake_libvlc import make_vlc
 
 
 class _VlcConformance(MediaBackendConformanceHarness):
@@ -33,6 +33,7 @@ class _VlcConformance(MediaBackendConformanceHarness):
     def make_backend(self):
         backend = self.BACKEND({})
         self.player = self.players[-1]
+        self.player.hold_start = True
         return backend
 
     def finish_track(self):
@@ -42,23 +43,26 @@ class _VlcConformance(MediaBackendConformanceHarness):
         self.player.error()
 
     def fail_next_start(self):
-        # An input that fails to open goes from Opening to Error and never
-        # sends MediaPlayerPlaying.
-        player = self.player
+        self.player.fail_next_open()
 
-        def failing_play():
-            player._inputs += 1
-            player.input = player._inputs
-            player._set_state(State.Opening)
-            player.error()
-            del player.play
+    def settle(self):
+        self.player.open_inputs()
 
-        player.play = failing_play
+    def wait_event(self, event, mark):
+        # The held open step of the fake input runs while the test waits.
+        self.settle()
+        return super().wait_event(event, mark)
 
     @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media#274: "
                        "resume after pause reports a second TRACK_START")
     def test_pause_resume_reports_no_track_start(self):
         super().test_pause_resume_reports_no_track_start()
+
+    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media#273: "
+                       "stop() is skipped while the input opens, so the "
+                       "track starts and no STOPPED comes")
+    def test_stop_during_track_switch_reports_only_stopped(self):
+        super().test_stop_during_track_switch_reports_only_stopped()
 
 
 # The harness marks every subclass as a test class; this one has no backend.
