@@ -22,7 +22,7 @@ This command shows the check that `_stop()` makes before it stops the player.
 | Limit | Where |
 | :--- | :--- |
 | `_stop()` stops the player only when `is_playing()` is true. libVLC returns false for a paused track, so a stop while paused returns `False` and the player keeps the track. | `VlcBaseService._stop` |
-| `TRACK_START` follows each `MediaPlayerPlaying` event. If libVLC sends that event again after a resume, the plugin reports a second `TRACK_START` for the same track. The tests do not cover a resume. | `VlcBaseService.track_start` |
+| `TRACK_START` follows each `MediaPlayerPlaying` event. libVLC sends that event again after a resume, so the plugin reports a second `TRACK_START` for the same track ([OpenVoiceOS/ovos-media#274](https://github.com/OpenVoiceOS/ovos-media/issues/274)). The conformance tests cover a resume and mark this result as an expected failure. | `VlcBaseService.track_start` |
 | The plugin does not report `PAUSED` or `RESUMED`, also when a user pauses in the VLC window. | `VlcBaseService` |
 | The normal volume is fixed at `100`. No key changes it. | `VlcBaseService.restore_volume` |
 | The plugin accepts only the `file`, `http` and `https` schemes, though libVLC plays more. | `supported_uris()` |
