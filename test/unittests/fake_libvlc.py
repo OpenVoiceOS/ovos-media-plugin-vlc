@@ -14,6 +14,9 @@ References are to ``lib/media_player.c`` on the VLC 3.0.x branch:
   ``MediaStateChanged``.
 - ``libvlc_media_player_stop`` sends one ``MediaPlayerStopped`` if the
   state is not Stopped.
+- ``input_event_changed``: ``PAUSE_S`` sets Paused and sends
+  ``MediaPlayerPaused``; ``PLAYING_S`` sets Playing and sends
+  ``MediaPlayerPlaying``, also when ``set_pause(0)`` resumes a paused input.
 """
 from types import SimpleNamespace
 
@@ -21,6 +24,7 @@ State = SimpleNamespace(NothingSpecial=0, Opening=1, Buffering=2, Playing=3,
                         Paused=4, Stopped=5, Ended=6, Error=7)
 EventType = SimpleNamespace(
     MediaPlayerPlaying="MediaPlayerPlaying",
+    MediaPlayerPaused="MediaPlayerPaused",
     MediaPlayerEndReached="MediaPlayerEndReached",
     MediaPlayerEncounteredError="MediaPlayerEncounteredError",
     MediaPlayerStopped="MediaPlayerStopped",
@@ -131,7 +135,12 @@ class Player:
         pass
 
     def set_pause(self, pause):
-        self.state = State.Paused if pause else State.Playing
+        if pause:
+            self._input_event(self.input, State.Paused,
+                              EventType.MediaPlayerPaused)
+        else:
+            self._input_event(self.input, State.Playing,
+                              EventType.MediaPlayerPlaying)
 
     def audio_set_volume(self, volume):
         pass
