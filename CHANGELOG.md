@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0a2](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/tree/1.0.0a2) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/compare/1.0.0a1...1.0.0a2)
+
+**Merged pull requests:**
+
+- docs: complete docs with index, configuration and events [\#9](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/pull/9) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.0a1](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/tree/1.0.0a1) (2026-11-27)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/compare/0.2.2a1...1.0.0a1)
