@@ -61,6 +61,39 @@ class TestBackendReports(_FakeVlcTest):
         self.svc.stop()
         self.assertEqual(self.events, [(PlaybackEvent.STOPPED, {"uri": A})])
 
+    def test_stop_on_a_paused_track_stops_and_reports_stopped(self):
+        self.play(A)
+        self.svc.pause()
+        self.assertTrue(self.svc.stop())
+        self.assertEqual(self.player.state, self.vlc.State.Stopped)
+        self.assertEqual(self.events, [(PlaybackEvent.STOPPED, {"uri": A})])
+
+    def test_stop_while_the_input_opens_reports_stopped_and_no_start(self):
+        self.player.hold_start = True
+        self.play(A)
+        self.assertTrue(self.svc.stop())
+        self.player.open_inputs()
+        self.assertEqual(self.events, [(PlaybackEvent.STOPPED, {"uri": A})])
+
+    def test_stop_with_nothing_played_returns_false_and_reports_nothing(self):
+        self.svc.load_track(A)
+        self.assertFalse(self.svc.stop())
+        self.assertEqual(self.events, [])
+
+    def test_stop_after_a_natural_end_returns_false_and_reports_nothing(self):
+        self.play(A)
+        self.player.natural_end()
+        self.events.clear()
+        self.assertFalse(self.svc.stop())
+        self.assertEqual(self.events, [])
+
+    def test_stop_after_an_error_returns_false_and_reports_nothing(self):
+        self.play(A)
+        self.player.error()
+        self.events.clear()
+        self.assertFalse(self.svc.stop())
+        self.assertEqual(self.events, [])
+
     def test_switch_reports_no_end_for_the_replaced_media(self):
         self.play(A)
         self.svc.load_track(B)

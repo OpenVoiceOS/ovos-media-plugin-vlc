@@ -49,6 +49,7 @@ class TestNaturalEndOfMedia(unittest.TestCase):
         then delegates); plugins implement _stop, not stop."""
         service, _ = self._service()
         self.assertTrue(hasattr(service, "_stop"))
+        service.play()
         # stop() is still callable (inherited, concrete) and drives _stop()
         self.assertTrue(service.stop())
 

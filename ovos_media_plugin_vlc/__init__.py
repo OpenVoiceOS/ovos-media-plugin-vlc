@@ -42,6 +42,9 @@ class VlcBaseService(MediaBackend):
         self.bus = bus
         self.low_volume = self.config.get('low_volume', 30)
         self._loaded_uri = None
+        # True from play() until the track ends, errors or stops. libVLC's
+        # state lags play() and is_playing() is false while paused.
+        self._track_active = False
         self.player.audio_set_volume(100)
         if video and self.config.get("fullscreen", True):
             self.player.toggle_fullscreen()
@@ -53,9 +56,11 @@ class VlcBaseService(MediaBackend):
 
     def track_ended(self, data, other):
         LOG.debug('VLC playback ended')
+        self._track_active = False
         self.report_track_end(uri=self._loaded_uri)
 
     def track_error(self, data, other):
+        self._track_active = False
         self.report_track_end(uri=self._loaded_uri,
                               error="libvlc reported a playback error")
 
@@ -63,6 +68,7 @@ class VlcBaseService(MediaBackend):
         """libvlc 3.0 also sends Stopped when the input thread dies after
         an end or an error (lib/media_player.c, INPUT_EVENT_DEAD). That end
         is already reported, so only a requested stop is reported here."""
+        self._track_active = False
         if self._stop_requested:
             self.report_track_end(uri=self._loaded_uri)
 
@@ -81,12 +87,13 @@ class VlcBaseService(MediaBackend):
     def play(self):
         """ Play the loaded track using vlc. """
         LOG.debug('VLCService Play')
+        self._track_active = True
         self.player.play()
 
     def _stop(self):
         """ Stop vlc playback. """
         LOG.info('VLCService Stop')
-        if self.player.is_playing():
+        if self._track_active:
             self.player.stop()
             return True
         return False

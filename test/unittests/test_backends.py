@@ -90,6 +90,7 @@ class TestV2EventReporting(unittest.TestCase):
         player reports it."""
         svc, events = self._service()
         svc.load_track(URI)
+        svc.play()
         svc.stop()
         self.assertEqual(events, [], "stop() itself must not report - only "
                                       "the vlc end-of-track callback does")
@@ -102,6 +103,7 @@ class TestV2EventReporting(unittest.TestCase):
         ends naturally must report END_OF_MEDIA, not a stale STOPPED."""
         svc, events = self._service()
         svc.load_track(URI)
+        svc.play()
         svc.stop()
         svc.track_stopped(None, None)  # consumes the flag -> STOPPED
         events.clear()
