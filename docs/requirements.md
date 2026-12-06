@@ -39,7 +39,7 @@ Each backend makes one libVLC instance and one media player when ovos-media load
 
 ## What the tests cover
 
-The tests in `test/unittests/` replace the `vlc` module with a fake. The fake sends events in the order of libVLC 3.0 (`test/unittests/fake_libvlc.py` names the source lines). No unit test plays a file through a real libVLC. The end-to-end test in `test/test_e2e.py` runs only when ovoscope supplies its `OCPPlayerHarness`.
+The tests in `test/unittests/` replace the `vlc` module with a fake. The fake sends events in the order of the libVLC 3.0 source (`test/unittests/fake_libvlc.py` names the source lines). This order comes from a read of the source, not from a run of real libVLC. No unit test plays a file through a real libVLC. The end-to-end test in `test/test_e2e.py` drives the audio backend through the `OCPPlayerHarness` of ovoscope. `test/unittests/test_conformance.py` runs the [MediaBackend conformance harness](https://github.com/OpenVoiceOS/ovoscope/blob/dev/docs/media-backend-conformance.md) of ovoscope against the audio and the video backend.
 
 ---
 [Home](index.md) · [Configuration →](configuration.md)
