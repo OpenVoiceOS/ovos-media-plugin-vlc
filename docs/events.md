@@ -20,7 +20,7 @@ play()           -> libVLC sends MediaPlayerPlaying -> TRACK_START(uri)
                     libVLC sends MediaPlayerStopped -> nothing, no stop was requested
 ```
 
-A track that ovos-media stops gives this sequence:
+A track that ovos-media stops gives this sequence. The stop works while the track plays, is paused or is still opening. It does nothing when no track is active:
 
 ```text
 stop()           -> player.stop()

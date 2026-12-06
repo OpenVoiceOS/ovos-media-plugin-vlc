@@ -58,12 +58,6 @@ class _VlcConformance(MediaBackendConformanceHarness):
     def test_pause_resume_reports_no_track_start(self):
         super().test_pause_resume_reports_no_track_start()
 
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media#273: "
-                       "stop() is skipped while the input opens, so the "
-                       "track starts and no STOPPED comes")
-    def test_stop_during_track_switch_reports_only_stopped(self):
-        super().test_stop_during_track_switch_reports_only_stopped()
-
 
 # The harness marks every subclass as a test class; this one has no backend.
 _VlcConformance.__test__ = False
