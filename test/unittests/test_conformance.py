@@ -18,6 +18,11 @@ class _VlcConformance(MediaBackendConformanceHarness):
     BACKEND = None
     SUPPORTS_FAILED_START = True
     CHECK_FAILED_START_ORDER = True
+    CHECK_STOP_BEFORE_START = True
+    CHECK_FAILED_START_WHILE_PLAYING = True
+    CHECK_STOP_WHILE_PAUSED = True
+    CHECK_REPLAY = True
+    REQUIRE_STOPPED = True
     CHECK_RESUME_NO_TRACK_START = True
     # libVLC releases the input of the old track before the next one starts,
     # so the old input sends no late event.
@@ -44,6 +49,12 @@ class _VlcConformance(MediaBackendConformanceHarness):
 
     def fail_next_start(self):
         self.player.fail_next_open()
+
+    def hold_next_start(self):
+        self.player.hold_start = True
+
+    def release_start(self):
+        self.player.open_inputs()
 
     def settle(self):
         self.player.open_inputs()
