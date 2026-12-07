@@ -37,7 +37,7 @@ class VLCAudioService(VlcBaseService, AudioBackend):
         if event == PlaybackEvent.TRACK_START:
             if self._track_start_callback:
                 self._track_start_callback(
-                    self.track_info().get('name', "track"))
+                    self.track_info().get('title') or self._loaded_uri)
         elif event == PlaybackEvent.END_OF_MEDIA:
             if self._track_start_callback:
                 self._track_start_callback(None)
