@@ -3,8 +3,6 @@ import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 sys.modules.setdefault("vlc", MagicMock())
 
 import ovos_media_plugin_vlc
@@ -63,11 +61,6 @@ class _VlcConformance(MediaBackendConformanceHarness):
         # The held open step of the fake input runs while the test waits.
         self.settle()
         return super().wait_event(event, mark)
-
-    @pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-media#274: "
-                       "resume after pause reports a second TRACK_START")
-    def test_pause_resume_reports_no_track_start(self):
-        super().test_pause_resume_reports_no_track_start()
 
 
 # The harness marks every subclass as a test class; this one has no backend.

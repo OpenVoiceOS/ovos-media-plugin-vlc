@@ -45,6 +45,8 @@ class VlcBaseService(MediaBackend):
         # True from play() until the track ends, errors or stops. libVLC's
         # state lags play() and is_playing() is false while paused.
         self._track_active = False
+        # libVLC sends MediaPlayerPlaying again on resume.
+        self._start_reported = False
         self.player.audio_set_volume(100)
         if video and self.config.get("fullscreen", True):
             self.player.toggle_fullscreen()
@@ -52,7 +54,9 @@ class VlcBaseService(MediaBackend):
     # vlc internals
     def track_start(self, data, other):
         LOG.debug('VLC playback start')
-        self.report(PlaybackEvent.TRACK_START, uri=self._loaded_uri)
+        if not self._start_reported:
+            self._start_reported = True
+            self.report(PlaybackEvent.TRACK_START, uri=self._loaded_uri)
 
     def track_ended(self, data, other):
         LOG.debug('VLC playback ended')
@@ -88,6 +92,7 @@ class VlcBaseService(MediaBackend):
         """ Play the loaded track using vlc. """
         LOG.debug('VLCService Play')
         self._track_active = True
+        self._start_reported = False
         self.player.play()
 
     def _stop(self):
