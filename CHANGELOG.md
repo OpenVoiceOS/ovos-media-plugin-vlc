@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2a1](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/tree/1.0.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/compare/1.0.1a2...1.0.2a1)
+
+**Merged pull requests:**
+
+- fix: report TRACK\_START once per play\(\) [\#13](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/pull/13) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.1a2](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/tree/1.0.1a2) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-plugin-vlc/compare/1.0.1a1...1.0.1a2)
