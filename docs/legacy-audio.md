@@ -44,7 +44,7 @@ The legacy class uses the same libVLC engine. It binds its own reporter, which t
 
 | Event | Call |
 | :--- | :--- |
-| `TRACK_START` | `_track_start_callback("track")` |
+| `TRACK_START` | `_track_start_callback(title)`, with the URI when the track has no title |
 | `END_OF_MEDIA` | `_track_start_callback(None)`; with no callback, `ocp_stop()` |
 | `ERROR` | `ocp_error()` |
 | `STOPPED` | none |
