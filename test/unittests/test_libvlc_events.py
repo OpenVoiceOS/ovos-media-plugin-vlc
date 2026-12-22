@@ -103,6 +103,33 @@ class TestBackendReports(_FakeVlcTest):
         self.assertEqual(self.events[1:],
                          [(PlaybackEvent.END_OF_MEDIA, {"uri": B})])
 
+    def test_resume_reports_no_second_track_start(self):
+        self.svc.load_track(A)
+        self.svc.play()
+        self.svc.pause()
+        self.svc.resume()
+        self.assertEqual(self.player.state, self.vlc.State.Playing)
+        self.assertEqual(self.events, [(PlaybackEvent.TRACK_START, {"uri": A})])
+
+    def test_replay_after_natural_end_reports_track_start_again(self):
+        self.svc.load_track(A)
+        self.svc.play()
+        self.player.natural_end()
+        self.svc.play()
+        self.assertEqual(self.events, [
+            (PlaybackEvent.TRACK_START, {"uri": A}),
+            (PlaybackEvent.END_OF_MEDIA, {"uri": A}),
+            (PlaybackEvent.TRACK_START, {"uri": A})])
+
+    def test_load_and_play_next_track_reports_its_track_start(self):
+        self.svc.load_track(A)
+        self.svc.play()
+        self.svc.load_track(B)
+        self.svc.play()
+        self.assertEqual(self.events, [
+            (PlaybackEvent.TRACK_START, {"uri": A}),
+            (PlaybackEvent.TRACK_START, {"uri": B})])
+
 
 class TestQueueThroughOvosMedia(_FakeVlcTest):
     """The real ovos-media player and dispatcher drive the backend."""

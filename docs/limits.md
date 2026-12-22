@@ -21,7 +21,6 @@ This command shows where the plugin tracks an active track, which `_stop()` test
 
 | Limit | Where |
 | :--- | :--- |
-| `TRACK_START` follows each `MediaPlayerPlaying` event. libVLC sends that event again after a resume, so the plugin reports a second `TRACK_START` for the same track ([OpenVoiceOS/ovos-media#274](https://github.com/OpenVoiceOS/ovos-media/issues/274)). The conformance tests cover a resume and mark this result as an expected failure. | `VlcBaseService.track_start` |
 | The plugin does not report `PAUSED` or `RESUMED`, also when a user pauses in the VLC window. | `VlcBaseService` |
 | The normal volume is fixed at `100`. No key changes it. | `VlcBaseService.restore_volume` |
 | The plugin accepts only the `file`, `http` and `https` schemes, though libVLC plays more. | `supported_uris()` |

@@ -42,7 +42,7 @@ libVLC 3.0 also sends `MediaPlayerStopped` when the input thread ends after an e
 | `ERROR` | libVLC reports an error. Payload: `libvlc reported a playback error` | `MediaPlayerEncounteredError` | `track_error` |
 | `STOPPED` | The player stops after `stop()` | `MediaPlayerStopped` | `track_stopped` |
 
-The plugin does not report `PAUSED` or `RESUMED`. Each event carries the URI of the last `load_track` call.
+The plugin reports `TRACK_START` for the first `MediaPlayerPlaying` after `play()`. The plugin does not report `PAUSED` or `RESUMED`. Each event carries the URI of the last `load_track` call.
 
 `load_track` reports nothing and returns `True`. libVLC opens the media only at `play()`, so a bad URI shows as `ERROR` after `play()`.
 
