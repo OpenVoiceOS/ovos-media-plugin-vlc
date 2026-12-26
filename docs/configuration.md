@@ -52,7 +52,7 @@ The match of a name in a preferred list is case-sensitive.
 
 The short name `vlc` is the part of the entry-point name after `-plugin-`. ovos-media 4.2.8a1 or later accepts it.
 
-By default, ovos-media loads each plugin that no entry names, with an empty config. Thus the video backend with no entry has `fullscreen` on. ovos-media reads the keys `module`, `aliases` and `active` of an entry. `"active": false` stops the load of the backend.
+By default, ovos-media loads each plugin that drives a local player and that no entry names, with an empty config. Thus the video backend with no entry has `fullscreen` on. ovos-media reads the keys `module`, `aliases` and `active` of an entry. `"active": false` stops the load of the backend.
 
 The ovos-media [Configuration reference](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/configuration.md) describes the `media` block in full.
 

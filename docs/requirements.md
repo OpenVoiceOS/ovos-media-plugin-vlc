@@ -12,10 +12,10 @@ This page tells you what the machine needs before the plugin can play a track.
 ## Example
 
 ```bash
-python3 -c "import vlc"
+python3 -c "import vlc; print(vlc.libvlc_get_version())"
 ```
 
-The plugin starts with this import. When the command raises an error, install VLC or the libVLC package of your system first.
+Run this command after you install the plugin, in the Python environment of the service. When the command prints a version, `python-vlc` found libVLC. When it raises an error, install VLC or the libVLC package of your system. Use the full command: on Linux, `import vlc` alone can succeed with no libVLC.
 
 ## Steps
 
@@ -35,7 +35,7 @@ The plugin starts with this import. When the command raises an error, install VL
 | Audio instance | `vlc.Instance("--no-video")` | `_init_vlc` |
 | Video instance | `vlc.Instance("")` | `_init_vlc` |
 
-Each backend makes one libVLC instance and one media player when the service creates it. The plugin imports `vlc` at module level, so on a machine with no libVLC the import fails and no VLC backend loads.
+Each backend makes one libVLC instance and one media player when the service creates it. On Linux with no libVLC, `import vlc` can succeed, and the creation of the libVLC instance fails. The service logs the error and loads no VLC backend.
 
 ## What the tests cover
 
