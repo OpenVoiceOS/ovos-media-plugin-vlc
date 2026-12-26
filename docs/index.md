@@ -1,9 +1,9 @@
 # ovos-media-plugin-vlc documentation
 <!-- agent-hint
 covers: the reading order of the docs and one line for each page
-source: docs/
+source: docs/, pyproject.toml
 generated: no
-verify: diff <(ls docs/*.md | grep -v index.md | xargs -n1 basename | sort) <(grep -o '([a-z0-9-]*\.md)' docs/index.md | tr -d '()' | sort -u)
+verify: python3 docs/check_examples.py
 see: ../README.md
 -->
 
@@ -13,9 +13,7 @@ The plugin supplies 3 backends: `ovos-media-audio-plugin-vlc`, `ovos-media-video
 
 ## Quickstart
 
-```bash
-uv pip install --prerelease=allow ovos-media-plugin-vlc
-```
+Install the plugin as the [README](../README.md#install) shows. This config for ovos-media selects the two backends by their entry-point names:
 
 ```json
 {
@@ -26,7 +24,7 @@ uv pip install --prerelease=allow ovos-media-plugin-vlc
 }
 ```
 
-ovos-media loads every installed backend plugin, so this config needs no `audio_players` or `video_players` entry. The entry-point names select the backends.
+By default, ovos-media loads every installed backend plugin that drives a local player. Thus this config needs no `audio_players` or `video_players` entry.
 
 ## Pages
 

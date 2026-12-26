@@ -3,7 +3,7 @@
 covers: which PlaybackEvent the vlc backends report, and the libVLC event behind each one
 source: ovos_media_plugin_vlc/__init__.py:VlcBaseService
 generated: no
-verify: f=ovos_media_plugin_vlc/__init__.py; grep -q 'vlc.EventType.MediaPlayerPlaying' $f && grep -q 'vlc.EventType.MediaPlayerEndReached' $f && grep -q 'vlc.EventType.MediaPlayerEncounteredError' $f && grep -q 'vlc.EventType.MediaPlayerStopped' $f && grep -q 'error="libvlc reported a playback error"' $f && ! grep -q 'PlaybackEvent.PAUSED' $f
+verify: python3 docs/check_examples.py
 see: legacy-audio.md
 -->
 
@@ -29,7 +29,7 @@ stop()           -> player.stop()
 
 ## How the plugin reports
 
-The plugin never sends playback state on the message bus. It calls `self.report(...)` or `self.report_track_end(...)` from `ovos-plugin-manager`. ovos-media binds a reporter and drives its own state machine from these calls. The ovos-media page [Backend events](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/backend-events.md) tells what the daemon does with each event.
+The ovos-media backends of this plugin send no playback state on the message bus. The plugin calls `self.report(...)` or `self.report_track_end(...)` from `ovos-plugin-manager`. ovos-media binds a reporter and drives its own state machine from these calls. The ovos-media page [Backend events](https://github.com/OpenVoiceOS/ovos-media/blob/dev/docs/backend-events.md) tells what the daemon does with each event.
 
 libVLC 3.0 also sends `MediaPlayerStopped` when the input thread ends after an end or an error. The plugin reports a `MediaPlayerStopped` only after a call to `stop()`, so a natural end is not reported twice.
 
@@ -44,7 +44,7 @@ libVLC 3.0 also sends `MediaPlayerStopped` when the input thread ends after an e
 
 The plugin reports `TRACK_START` for the first `MediaPlayerPlaying` after `play()`. The plugin does not report `PAUSED` or `RESUMED`. Each event carries the URI of the last `load_track` call.
 
-`load_track` reports nothing and returns `True`. libVLC opens the media only at `play()`, so a bad URI shows as `ERROR` after `play()`.
+`load_track` reports nothing and returns `True`. The plugin does not test the URI in `load_track`. A URI that libVLC cannot open gives `ERROR` after `play()`.
 
 ---
 [← Configuration](configuration.md) · [Home](index.md) · [Legacy ovos-audio →](legacy-audio.md)
